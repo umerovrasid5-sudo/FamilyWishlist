@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <radialGradient id="moonGlow" cx="50%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#8ec5ff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#355e8a" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#091421" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="50%" cy="62%" r="28%">
+      <stop offset="0%" stop-color="#f5c451" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#f5c451" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#f5c451" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trailGrad" x1="50%" y1="54%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#dbeeff" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#a8c9e8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6f97bd" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e3c59" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#152b42" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#09131f" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Мягкое лунное и тёплое свечение -->
+  <rect width="1200" height="1600" fill="url(#moonGlow)"/>
+  <circle cx="600" cy="340" r="46" fill="#eaf4ff" opacity="0.24"/>
+  <circle cx="600" cy="340" r="78" fill="#cde6ff" opacity="0.08"/>
+
+  <!-- Звёзды -->
+  <g fill="#ffffff" opacity="0.35">
+    <circle cx="170" cy="180" r="2.2"/>
+    <circle cx="320" cy="120" r="1.8"/>
+    <circle cx="480" cy="210" r="2"/>
+    <circle cx="760" cy="160" r="2.4"/>
+    <circle cx="940" cy="240" r="1.8"/>
+    <circle cx="1050" cy="140" r="2.2"/>
+    <circle cx="240" cy="310" r="1.5"/>
+    <circle cx="880" cy="330" r="1.6"/>
+  </g>
+
+  <!-- Дальние заснеженные холмы -->
+  <path d="M0 900 Q300 760 610 860 T1200 840 L1200 1600 L0 1600 Z" fill="url(#hillFar)"/>
+
+  <!-- Силуэты дальних елей -->
+  <g fill="#0e2236" opacity="0.72">
+    <polygon points="90,930 140,760 190,930"/>
+    <polygon points="150,940 215,720 280,940"/>
+    <polygon points="240,950 295,785 350,950"/>
+    <polygon points="340,950 385,820 430,950"/>
+    <polygon points="770,940 815,810 860,940"/>
+    <polygon points="840,945 900,760 960,945"/>
+    <polygon points="930,940 1005,710 1080,940"/>
+    <polygon points="1030,945 1105,745 1180,945"/>
+  </g>
+
+  <!-- Тёплое свечение фонарей у начала тропы -->
+  <rect width="1200" height="1600" fill="url(#warmGlow)"/>
+
+  <!-- Ближние сугробы по бокам -->
+  <path d="M0 980 Q320 930 560 980 L500 1600 L0 1600 Z" fill="url(#hillNear)"/>
+  <path d="M1200 960 Q880 925 645 980 L720 1600 L1200 1600 Z" fill="url(#hillNear)"/>
+
+  <!-- Извилистая зимняя тропа -->
+  <path d="M585 885 C595 955, 515 1030, 540 1135 C565 1245, 420 1370, 340 1600 L860 1600 C740 1370, 640 1240, 632 1135 C625 1030, 622 955, 610 885 Z" fill="url(#trailGrad)"/>
+
+  <!-- Мягкие блики на тропе -->
+  <path d="M598 910 C600 990, 558 1065, 578 1170 C595 1260, 520 1400, 495 1600" stroke="#ffffff" stroke-opacity="0.16" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- Тёплые огонёчки вдоль тропы -->
+  <g>
+    <circle cx="545" cy="965" r="4" fill="#ffe08a" opacity="0.75"/>
+    <circle cx="545" cy="965" r="22" fill="#f5c451" opacity="0.16"/>
+    <circle cx="670" cy="1060" r="4.5" fill="#ffe08a" opacity="0.7"/>
+    <circle cx="670" cy="1060" r="26" fill="#f5c451" opacity="0.14"/>
+    <circle cx="485" cy="1210" r="5" fill="#ffe08a" opacity="0.65"/>
+    <circle cx="485" cy="1210" r="30" fill="#f5c451" opacity="0.12"/>
+  </g>
+
+  <!-- Ближние высокие ели по краям рамки -->
+  <g fill="#07111c" opacity="0.88">
+    <polygon points="-40,1520 75,920 190,1520"/>
+    <polygon points="80,1580 185,1040 290,1580"/>
+    <polygon points="1010,1520 1125,900 1240,1520"/>
+    <polygon points="900,1580 1015,1060 1130,1580"/>
+  </g>
+</svg>

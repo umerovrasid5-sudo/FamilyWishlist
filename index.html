@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1622" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Вишлист" />
+  <title>Семейный Вишлист</title>
+
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Лёгкий новогодний снег на фоне -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Экран 1: Семейный код доступа -->
+  <section id="gate-screen" class="full-screen hidden">
+    <div class="auth-card">
+      <div class="auth-icon">🎄</div>
+      <h1 id="gate-title">Семейный Вишлист</h1>
+      <p class="muted">Введи наш семейный код, чтобы открыть новогодние подарки</p>
+      <form id="gate-form" class="stack">
+        <input
+          id="gate-input"
+          type="password"
+          inputmode="text"
+          autocomplete="off"
+          placeholder="Семейный код"
+          required
+        />
+        <label class="show-pass-row">
+          <input type="checkbox" data-toggle-pass="gate-input" />
+          <span>Показать код</span>
+        </label>
+        <div id="gate-error" class="form-error hidden">Неверный код — проверь сообщение в семейном чате 🙂</div>
+        <button type="submit" class="btn btn-primary btn-lg">Войти ✨</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Экран 2: Выбор профиля ("Кто вы?") -->
+  <section id="profile-screen" class="full-screen hidden">
+    <div class="auth-card auth-card-wide">
+      <div class="auth-icon">🎁</div>
+      <h1>Кто зашёл?</h1>
+      <p class="muted">Выбери себя, чтобы добавлять желания и тайно бронировать подарки другим</p>
+      <div id="profile-grid" class="profile-grid"></div>
+      <button id="open-add-member-btn" type="button" class="btn btn-secondary btn-lg">
+        ＋ Добавить себя в семью
+      </button>
+    </div>
+  </section>
+
+  <!-- Основное приложение -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-row">
+          <span class="brand-emoji">🎄</span>
+          <div>
+            <h1 id="app-title" class="app-title">Семейный Вишлист</h1>
+            <div class="meta-row">
+              <span id="countdown-text" class="countdown-pill"></span>
+              <span id="mode-badge" class="mode-pill"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="share-btn" type="button" class="icon-btn" title="Поделиться ссылкой" aria-label="Поделиться">
+          📤
+        </button>
+        <button id="switch-profile-btn" type="button" class="user-chip" title="Сменить профиль">
+          <span id="current-user-avatar">🎅</span>
+          <span id="current-user-name">Я</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Плашка демо-режима -->
+    <div id="demo-banner" class="demo-banner hidden">
+      <span>🧪 <strong>Локальный режим:</strong> данные пока только на этом устройстве. Чтобы подключить всю семью, вставь ключи Supabase в <code>config.js</code>.</span>
+    </div>
+
+    <!-- Главная область контента -->
+    <main class="main-content">
+      <!-- Вкладка 0: Профиль и смена аватарки -->
+      <section id="tab-profile" class="tab-panel hidden">
+        <div class="profile-settings-card">
+          <div id="profile-big-avatar" class="profile-big-avatar">🎅</div>
+          <h2 id="profile-settings-name" class="profile-settings-name">Рашид</h2>
+          <p class="muted small" style="margin:0 0 18px">Выбери свой аватар — его сразу увидят все члены семьи</p>
+
+          <div class="stack" style="width:100%">
+            <label class="btn btn-primary btn-lg file-btn">
+              📸 Загрузить своё фото на аватар
+              <input id="avatar-file-input" type="file" accept="image/*" hidden />
+            </label>
+
+            <div class="field">
+              <span>Или выбери новогодний смайлик</span>
+              <div id="profile-emoji-picker" class="emoji-picker"></div>
+            </div>
+
+            <button id="save-avatar-btn" type="button" class="btn btn-book btn-lg">
+              Сохранить аватар ✨
+            </button>
+
+            <button id="profile-logout-btn" type="button" class="btn btn-ghost btn-lg">
+              🚪 Выйти / сменить аккаунт
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вкладка 1: Вишлисты семьи -->
+      <section id="tab-family" class="tab-panel">
+        <div id="member-filter-bar" class="member-pills"></div>
+        <div id="budget-filter-bar" class="budget-pills" aria-label="Фильтр по бюджету">
+          <button type="button" class="budget-pill active" data-budget="all">💰 Все цены</button>
+          <button type="button" class="budget-pill" data-budget="up500">до 500 ₽</button>
+          <button type="button" class="budget-pill" data-budget="up1000">до 1 000 ₽</button>
+          <button type="button" class="budget-pill" data-budget="over1000">больше 1 000 ₽</button>
+        </div>
+        <div id="family-wishes-container" class="wishes-grid"></div>
+      </section>
+
+      <!-- Вкладка 2: Мой вишлист -->
+      <section id="tab-mine" class="tab-panel hidden">
+        <div class="section-banner">
+          <div>
+            <h2>Мои желания ⭐</h2>
+            <p class="muted small">🤫 Статус брони здесь скрыт — пусть подарки останутся сюрпризом!</p>
+          </div>
+          <button id="add-wish-btn" type="button" class="btn btn-primary">
+            ＋ Хочу подарок
+          </button>
+        </div>
+        <div id="my-wishes-container" class="wishes-grid"></div>
+      </section>
+
+      <!-- Вкладка 3: Подарки, которые я дарю -->
+      <section id="tab-giving" class="tab-panel hidden">
+        <div class="budget-card">
+          <div>
+            <div class="muted small">Подарки, которые ты тайно забронировал(а)</div>
+            <div id="giving-count" class="budget-count">0 подарков</div>
+          </div>
+          <div class="budget-right">
+            <div class="muted small">Ориентировочно</div>
+            <div id="giving-total" class="budget-sum">0 ₽</div>
+          </div>
+        </div>
+        <div id="giving-wishes-container" class="wishes-grid"></div>
+      </section>
+    </main>
+
+    <!-- Плавающая кнопка быстрого добавления (на вкладке Моё) -->
+    <button id="fab-add-wish" type="button" class="fab hidden" aria-label="Добавить подарок">＋</button>
+
+    <!-- Нижняя навигация как в мобильном приложении -->
+    <nav class="bottom-nav" aria-label="Навигация">
+      <button type="button" class="nav-item" data-tab="profile">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Профиль</span>
+      </button>
+      <button type="button" class="nav-item active" data-tab="family">
+        <span class="nav-icon">🎄</span>
+        <span class="nav-label">Семья</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="mine">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-label">Моё</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="giving">
+        <span class="nav-icon">🎁</span>
+        <span class="nav-label">Дарю</span>
+        <span id="nav-giving-badge" class="nav-badge hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Модалка: Добавить / редактировать подарок -->
+  <div id="wish-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="wish-modal"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="wish-modal-title">Новый подарок 🎁</h2>
+        <button type="button" class="icon-btn" data-close-modal="wish-modal" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="wish-form" class="stack">
+        <input type="hidden" id="wish-id" />
+
+        <label class="field">
+          <span>Что ты хочешь? *</span>
+          <input id="wish-title" type="text" placeholder="Например: Тёплый плед или наушники" required maxlength="140" />
+        </label>
+
+        <label class="field">
+          <span>Ссылка (WB / Ozon / любая) или просто артикул WB</span>
+          <input id="wish-url" type="text" placeholder="Вставь ссылку или цифры артикула WB" />
+          <div id="url-preview-hint" class="field-hint hidden"></div>
+        </label>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Примерная цена (₽)</span>
+            <input id="wish-price" type="number" inputmode="numeric" min="0" step="1" placeholder="2500" />
+          </label>
+          <div class="field">
+            <span>Насколько хочется</span>
+            <div class="priority-group">
+              <button type="button" class="prio-btn" data-prio="high">🔥 Очень</button>
+              <button type="button" class="prio-btn active" data-prio="normal">✨ Хочу</button>
+              <button type="button" class="prio-btn" data-prio="idea">🎄 Идея</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Фото или скриншот товара</span>
+          <div class="photo-controls">
+            <label class="btn btn-secondary file-btn">
+              📸 Выбрать фото с телефона
+              <input id="wish-file-input" type="file" accept="image/*" hidden />
+            </label>
+            <input id="wish-image-url" type="url" placeholder="...или вставь ссылку на картинку" />
+          </div>
+          <div id="wish-image-preview-wrap" class="image-preview-wrap hidden">
+            <img id="wish-image-preview" alt="Превью подарка" />
+            <button id="remove-image-btn" type="button" class="btn btn-danger btn-sm">✕ Убрать фото</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Комментарий (размер, цвет, детали)</span>
+          <textarea id="wish-note" rows="2" placeholder="Например: размер M, лучше бежевый цвет" maxlength="400"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="wish-modal">Отмена</button>
+          <button id="wish-submit-btn" type="submit" class="btn btn-primary">Сохранить подарок ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка: Добавить члена семьи -->
+  <div id="member-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="member-modal"></div>
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2>Новый участник семьи 🎄</h2>
+        <button type="button" class="icon-btn" data-close-modal="member-modal" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="member-form" class="stack">
+        <label class="field">
+          <span>Как тебя зовут?</span>
+          <input id="member-name" type="text" placeholder="Например: Аня, Папа, Бабушка" required maxlength="32" />
+        </label>
+
+        <label class="field">
+          <span>Придумай свой личный пароль</span>
+          <input id="member-pin" type="password" autocomplete="new-password" placeholder="Минимум 4 символа" required minlength="4" maxlength="32" />
+        </label>
+        <label class="show-pass-row">
+          <input type="checkbox" data-toggle-pass="member-pin" />
+          <span>Показать пароль</span>
+        </label>
+
+        <div class="field">
+          <span>Выбери аватарку</span>
+          <div id="emoji-picker" class="emoji-picker"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="member-modal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка: Установка или ввод личного пароля профиля -->
+  <div id="pin-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="pin-modal"></div>
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="pin-modal-title">Вход в профиль 🔐</h2>
+        <button type="button" class="icon-btn" data-close-modal="pin-modal" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="pin-form" class="stack">
+        <p id="pin-modal-desc" class="muted small" style="margin:0"></p>
+
+        <label class="field">
+          <span id="pin-input-label">Личный пароль</span>
+          <input id="pin-input" type="password" autocomplete="current-password" placeholder="Введи пароль" required minlength="4" maxlength="32" />
+        </label>
+
+        <label id="pin-confirm-wrap" class="field hidden">
+          <span>Повтори пароль</span>
+          <input id="pin-confirm-input" type="password" autocomplete="new-password" placeholder="Повтори пароль ещё раз" maxlength="32" />
+        </label>
+
+        <label class="show-pass-row">
+          <input type="checkbox" data-toggle-pass="pin-input,pin-confirm-input" />
+          <span>Показать пароль</span>
+        </label>
+
+        <div id="pin-error" class="form-error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="pin-modal">Отмена</button>
+          <button id="pin-submit-btn" type="submit" class="btn btn-primary">Войти 🔓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Лайтбокс для просмотра фото на весь экран -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Закрыть">✕</button>
+    <img id="lightbox-img" alt="Фото подарка" />
+  </div>
+
+  <!-- Тост-уведомления -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Supabase JS (подключается только при наличии интернета; в локальном режиме работает и без него) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./store.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

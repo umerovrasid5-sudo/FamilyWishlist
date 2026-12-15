@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132c45"/>
+      <stop offset="100%" stop-color="#0a1624"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ef4758"/>
+      <stop offset="100%" stop-color="#b92536"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe28a"/>
+      <stop offset="100%" stop-color="#e5a928"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="110" cy="110" r="8" fill="#ffffff" opacity="0.45"/>
+  <circle cx="408" cy="128" r="10" fill="#ffe28a" opacity="0.7"/>
+  <circle cx="380" cy="84" r="5" fill="#ffffff" opacity="0.5"/>
+  <circle cx="132" cy="176" r="5" fill="#ffffff" opacity="0.35"/>
+  <!-- Gift body -->
+  <rect x="128" y="220" width="256" height="196" rx="28" fill="url(#box)"/>
+  <!-- Gift lid -->
+  <rect x="108" y="172" width="296" height="68" rx="20" fill="#f25767"/>
+  <!-- Vertical ribbon -->
+  <rect x="228" y="172" width="56" height="244" fill="url(#gold)"/>
+  <!-- Horizontal ribbon -->
+  <rect x="128" y="290" width="256" height="44" fill="url(#gold)" opacity="0.95"/>
+  <!-- Bow loops -->
+  <path d="M256 172 C210 100, 146 112, 166 158 C178 182, 224 176, 256 172 Z" fill="url(#gold)"/>
+  <path d="M256 172 C302 100, 366 112, 346 158 C334 182, 288 176, 256 172 Z" fill="url(#gold)"/>
+  <circle cx="256" cy="170" r="20" fill="#fff0b3"/>
+</svg>

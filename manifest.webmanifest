@@ -1,0 +1,18 @@
+{
+  "name": "Семейный Вишлист",
+  "short_name": "Вишлист",
+  "description": "Новогодние вишлисты подарков для всей семьи",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1622",
+  "theme_color": "#0b1622",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
